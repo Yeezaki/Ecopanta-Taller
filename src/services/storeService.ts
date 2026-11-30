@@ -70,7 +70,31 @@ export function subscribeMasterProducts(callback: (products: MasterProduct[]) =>
 }
 
 export async function createMasterProduct(data: Omit<MasterProduct, 'id'>) {
-  await addDoc(collection(db, 'master_products'), data);
+  const docRef = await addDoc(collection(db, 'master_products'), data);
+  return docRef.id;
+}
+
+export async function createMasterProductWithOffer(
+  productData: Omit<MasterProduct, 'id'>,
+  offerData: {
+    workshopId: string;
+    workshopName: string;
+    price: number;
+    stock: number;
+    active: boolean;
+  }
+) {
+  const masterProductId = await createMasterProduct(productData);
+  await addDoc(collection(db, 'inventory_items'), {
+    workshopId: offerData.workshopId,
+    workshopName: offerData.workshopName,
+    masterProductId,
+    price: offerData.price,
+    stock: offerData.stock,
+    active: offerData.active,
+    updatedAt: Date.now(),
+  });
+  return masterProductId;
 }
 
 export async function updateMasterProduct(id: string, data: Partial<Omit<MasterProduct, 'id'>>) {
